@@ -105,7 +105,8 @@ nav svg { width: .72em; }
 .all-projects svg { width: .85em; margin-right: .18em; }
 sup { font: 500 .6em var(--mono); margin: -.85em 0 0 .28em; letter-spacing: -.04em; }
 
-/* A viewport-sized worktable */
+/* Keep the transparent overscan of the gel out of the document bounds. */
+html:has(.home) { overflow-x: clip; }
 .home {
   height: 100vh;
   height: 100dvh;
@@ -113,11 +114,12 @@ sup { font: 500 .6em var(--mono); margin: -.85em 0 0 .28em; letter-spacing: -.04
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr auto;
-  overflow-x: clip;
+  overflow: clip;
   user-select: none;
 }
-.stage { position: relative; display: grid; place-items: center; isolation: isolate; overflow-x: clip; }
+.stage { position: relative; display: grid; place-items: center; isolation: isolate; overflow-x: clip; touch-action: pinch-zoom; }
 .sculpture {
+  touch-action: none;
   position: relative;
   width: min(47vw, 69vh, 960px);
   aspect-ratio: 1402/1122;
@@ -135,7 +137,7 @@ sup { font: 500 .6em var(--mono); margin: -.85em 0 0 .28em; letter-spacing: -.04
   filter: blur(7px);
   transition: transform .38s, opacity .38s;
 }
-.pressed .shadow { transform: scale(.82, .92); opacity: .74; }
+.pressed .shadow { transform: scale(.94, .92); opacity: .80; }
 #squeeze {
   position: absolute;
   inset: 0;
@@ -155,7 +157,7 @@ sup { font: 500 .6em var(--mono); margin: -.85em 0 0 .28em; letter-spacing: -.04
   height: 100%;
   inset: 0;
 }
-#gel-surface { width: 138%; height: 147.5%; inset: -23.75% -19%; }
+#gel-surface { width: 240%; height: 280%; inset: -90% -70%; }
 #squeeze.live #gel-image { visibility: hidden; }
 .pressed #squeeze:not(.live) {
   transform: rotate(-4deg) scale(.83,1.06);
@@ -169,9 +171,9 @@ sup { font: 500 .6em var(--mono); margin: -.85em 0 0 .28em; letter-spacing: -.04
   pointer-events: none;
   transition: opacity .23s, transform .3s var(--ease);
 }
-.discovered .hint { opacity: 0; transform: translate(6%, -10%) rotate(-5deg); }
+:is(.pressed, .stretched, .discovered) .hint { opacity: 0; transform: translate(6%, -10%) rotate(-5deg); }
 .satellites { position: absolute; inset: 0; pointer-events: none; transition: opacity .4s; }
-.discovered .satellites { opacity: 0; }
+:is(.pressed, .stretched, .discovered) .satellites { opacity: 0; }
 .satellites i {
   position: absolute;
   width: var(--size);

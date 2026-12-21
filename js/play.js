@@ -10,7 +10,6 @@
   const groupSize = 6;
   let count = 0;
   let gel, audio;
-  let pointer = null, origin;
 
   function loadGel() {
     try {
@@ -144,45 +143,64 @@
     const angle = 7 * Math.PI / 180;
     return [x * Math.cos(angle) - y * Math.sin(angle), x * Math.sin(angle) + y * Math.cos(angle)];
   }
-  function press(x, y) {
-    document.body.classList.add('pressed');
-    gel?.press(x, y);
+  const stage = document.querySelector('.stage');
+  const contacts = new Map();
+  let keyRelease;
+  const live = () => button.classList.contains('live');
+  function updateHand() {
+    document.body.classList.toggle('pressed', contacts.size > 0 || !!keyRelease);
   }
-  function release() {
-    document.body.classList.remove('pressed');
-    gel?.release();
-    pointer = null;
-  }
-  button.addEventListener('pointerdown', event => {
-    if (!event.isPrimary || event.button !== 0 || pointer !== null) return;
-    pointer = event.pointerId;
-    button.setPointerCapture(pointer);
-    origin = position(event);
-    press(...origin);
-  });
-  button.addEventListener('pointermove', event => {
-    if (!event.isPrimary) return;
+  stage.addEventListener('pointerdown', event => {
+    if (event.button !== 0 || contacts.size >= 2 || event.target.closest('a')) return;
     const [x,y] = position(event);
-    if (pointer === null) gel?.hover(x,y);
-    else if (pointer === event.pointerId) {
-      const clamp = n => Math.max(-.12, Math.min(.12, n));
-      gel?.drag(clamp(x - origin[0]), clamp(y - origin[1]));
+    // Include pulled lobes outside the resting button, but not empty corners.
+    if (live() ? !gel.hits(x,y) : !button.contains(event.target)) return;
+    const id = event.pointerId;
+    button.setPointerCapture(id);
+    contacts.set(id, { x: event.clientX, y: event.clientY, moved: false });
+    if (contacts.size > 1) contacts.forEach(contact => { contact.moved = true; });
+    if (live()) gel.press(id, x, y);
+    updateHand();
+  });
+  stage.addEventListener('pointermove', event => {
+    const contact = contacts.get(event.pointerId);
+    if (!contact) {
+      if (live() && !contacts.size && event.pointerType === 'mouse') {
+        const [x,y] = position(event);
+        if (Math.abs(x) < .53 && Math.abs(y) < .43) gel.hover(x,y);
+        else gel.hover(0,0);
+      }
+      return;
     }
+    const threshold = event.pointerType === 'touch' ? 11 : 7;
+    if (Math.hypot(event.clientX - contact.x, event.clientY - contact.y) > threshold) contact.moved = true;
+    if (live()) gel.drag(event.pointerId, ...position(event));
   });
-  button.addEventListener('pointerleave', () => gel?.hover(0,0));
-  button.addEventListener('pointerup', event => {
-    if (pointer !== event.pointerId) return;
-    release();
-    reveal();
+  stage.addEventListener('pointerleave', () => gel?.hover(0,0));
+  function endContact(id, cancelled) {
+    const contact = contacts.get(id);
+    if (!contact) return;
+    contacts.delete(id);
+    gel?.release(id, cancelled);
+    updateHand();
+    if (!cancelled && !contact.moved) reveal();
+  }
+  button.addEventListener('pointerup', event => endContact(event.pointerId, false));
+  button.addEventListener('pointercancel', event => endContact(event.pointerId, true));
+  button.addEventListener('lostpointercapture', event => endContact(event.pointerId, true));
+  window.addEventListener('blur', () => {
+    for (const id of contacts.keys()) endContact(id, true);
   });
-  button.addEventListener('lostpointercapture', event => {
-    if (pointer === event.pointerId) release();
-  });
-  window.addEventListener('blur', release);
   button.addEventListener('click', event => {
-    if (event.detail !== 0) return; // keyboard and assistive technologies
-    press(0, 0);
-    setTimeout(() => { if (pointer === null) release(); }, 135);
+    if (event.detail !== 0 || contacts.size) return; // keyboard and assistive technologies
+    clearTimeout(keyRelease);
+    if (live()) gel.press('key', 0, 0);
+    keyRelease = setTimeout(() => {
+      gel?.release('key');
+      keyRelease = null;
+      updateHand();
+    }, 115);
+    updateHand();
     reveal();
   });
 })();
