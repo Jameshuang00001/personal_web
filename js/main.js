@@ -1,21 +1,166 @@
-const images = document.querySelectorAll(".gallery-image");
-const lightbox = document.getElementById("lightbox");
-const lightboxImg = document.getElementById("lightbox-img");
-const closeBtn = document.querySelector(".close");
+const projects = portfolio.projects;
+const twoDigits = value => String(value).padStart(2, '0');
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-images.forEach(image => {
-    image.addEventListener("click", () => {
-        lightbox.style.display = "flex";
-        lightboxImg.src = image.src;
-    });
-});
+function photo({src, alt}) {
+  const image = new Image();
+  image.src = src;
+  image.alt = alt;
+  image.draggable = false;
+  return image;
+}
 
-closeBtn.addEventListener("click", () => {
-    lightbox.style.display = "none";
-});
+function createLabel(tag, text, className = '') {
+  const element = document.createElement(tag);
+  element.className = className;
+  element.textContent = text;
+  return element;
+}
 
-lightbox.addEventListener("click", (event) => {
-    if (event.target === lightbox) {
-        lightbox.style.display = "none";
+function renderHeader() {
+  const header = document.querySelector('.masthead');
+  header.innerHTML = `
+    <a class="logo" href="index.html"><span></span><svg viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M16 0C17 12 20 14 32 16C20 17 17 20 16 32C15 20 12 17 0 16C12 14 15 12 16 0Z"/>
+    </svg></a>
+    <nav aria-label="Main">
+      <a href="projects.html" class="all-projects">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M0 0h6.7v6.7H0zm9.3 0H16v6.7H9.3zM0 9.3h6.7V16H0zm9.3 0H16V16H9.3z"/></svg>
+        <span>Projects<sup>${twoDigits(projects.length)}</sup></span>
+      </a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14 14 2M3 2h11v11" fill="none" stroke="currentColor" stroke-width="1.9"/></svg></a>
+    </nav>`;
+  header.querySelector('.logo span').textContent = portfolio.name;
+  const current = location.pathname.split('/').pop() || 'index.html';
+  header.querySelector(`a[href="${current}"]`)?.setAttribute('aria-current', 'page');
+}
+
+function renderProfile() {
+  const bio = document.querySelector('.biography');
+  const email = document.querySelector('.email');
+  if (bio) bio.append(...portfolio.bio.map(text => createLabel('p', text)));
+  if (email && portfolio.email) {
+    const link = createLabel('a', portfolio.email);
+    link.href = 'mailto:' + portfolio.email;
+    email.replaceChildren(link);
+  }
+
+  const prints = document.querySelector('.prints');
+  const samples = bio ? [2, 0] : [4, 5];
+  for (const index of samples) {
+    const project = projects[index % projects.length];
+    if (project) prints.append(photo(project.images[0]));
+  }
+}
+
+function projectLink(index, type) {
+  const project = projects[index];
+  const link = document.createElement('a');
+  link.href = '#' + project.id;
+  link.className = type;
+  link.setAttribute('aria-haspopup', 'dialog');
+  link.setAttribute('aria-label', 'Open ' + project.title);
+  const label = createLabel('span', '', 'caption');
+  label.append(createLabel('span', twoDigits(index + 1), 'number'),
+    createLabel('span', project.title, 'title'));
+  if (type === 'work') label.append(createLabel('span', project.year, 'year'));
+  link.append(photo(project.images[0]), label);
+  return link;
+}
+
+function setupViewer() {
+  const pageTitle = document.title;
+  const viewer = document.createElement('dialog');
+  viewer.className = 'viewer';
+  viewer.setAttribute('aria-labelledby', 'project-title');
+  viewer.innerHTML = `
+    <div class="viewer-bar">
+      <span class="position"></span>
+      <button class="close" autofocus>Close <span aria-hidden="true">×</span></button>
+    </div>
+    <div class="viewer-scroll">
+      <article>
+        <div class="project-images"></div>
+        <section>
+          <h1 id="project-title"></h1>
+          <div class="meta"></div>
+          <p></p>
+          <div class="paging">
+            <button class="prev"><span aria-hidden="true">←</span> Previous</button>
+            <button class="next">Next <span aria-hidden="true">→</span></button>
+          </div>
+        </section>
+      </article>
+    </div>`;
+  document.body.append(viewer);
+  const find = selector => viewer.querySelector(selector);
+  let index;
+
+  function syncViewer() {
+    index = projects.findIndex(project => '#' + project.id === location.hash);
+    if (index < 0) {
+      viewer.close();
+      document.title = pageTitle;
+      return;
     }
-});
+    const project = projects[index];
+    document.title = project.title + ' — ' + portfolio.name;
+    const sample = project.images[0].src.startsWith('images/demo/');
+    find('.position').textContent = twoDigits(index + 1) + ' / ' + twoDigits(projects.length)
+      + (sample ? ' · Sample project' : '');
+    find('#project-title').textContent = project.title;
+    find('.meta').textContent = [project.discipline, project.year].filter(Boolean).join('  /  ');
+    find('p').textContent = project.description;
+    find('.project-images').replaceChildren(...project.images.map(photo));
+    find('.paging').hidden = projects.length === 1;
+    if (!viewer.open) viewer.showModal();
+    find('.viewer-scroll').scrollTop = 0;
+  }
+
+  function move(offset) {
+    const next = (index + offset + projects.length) % projects.length;
+    history.replaceState(history.state, '', '#' + projects[next].id);
+    syncViewer();
+  }
+
+  function close() {
+    if (history.state?.inViewer) {
+      history.back();
+    } else {
+      history.replaceState(history.state, '', location.pathname + location.search);
+      syncViewer();
+    }
+  }
+
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a[aria-haspopup="dialog"]');
+    if (!link || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    history.pushState({...history.state, inViewer: true}, '', link.hash);
+    syncViewer();
+  });
+  viewer.addEventListener('cancel', event => {
+    event.preventDefault();
+    close();
+  });
+  viewer.addEventListener('click', event => {
+    if (event.target === viewer) close();
+  });
+  viewer.addEventListener('keydown', event => {
+    if (event.key === 'ArrowLeft') move(-1);
+    if (event.key === 'ArrowRight') move(1);
+  });
+  find('.close').onclick = close;
+  find('.prev').onclick = () => move(-1);
+  find('.next').onclick = () => move(1);
+  window.addEventListener('popstate', syncViewer);
+  window.addEventListener('hashchange', syncViewer);
+  syncViewer();
+}
+
+renderHeader();
+const grid = document.querySelector('.grid');
+if (grid) grid.append(...projects.map((_, index) => projectLink(index, 'work')));
+if (document.querySelector('.profile')) renderProfile();
+if (grid || document.querySelector('.stage')) setupViewer();

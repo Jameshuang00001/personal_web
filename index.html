@@ -1,36 +1,59 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Jaimee Art Portfolio</title>
-
-    <link rel="stylesheet" href="css/style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf9f7">
+  <meta name="description" content="Jaimee’s interactive fashion design portfolio. Squeeze the slime to uncover a project, or browse the complete index.">
+  <title>Jaimee — Fashion Design</title>
+  <link rel="icon" href="images/star.svg">
+  <link rel="stylesheet" href="css/style.css">
+  <script defer src="js/portfolio.js"></script>
+  <script defer src="js/main.js"></script>
+  <script defer src="js/gel.js"></script>
+  <script defer src="js/play.js"></script>
 </head>
-
-<body>
-    <nav>
-        <div class="logo">
-            <a href="index.html">JAIMEE</a>
-        </div>
-    
-        <div class="nav-links">
-            <a href="index.html">Home</a>
-            <a href="about.html">About</a>
-            <a href="projects.html">Gallery</a>
-            <a href="contact.html">Contact</a>
-        </div>
-    </nav>
-
-    <main>
-        <section class="hero">
-            <h1>Jaimee</h1>
-            <p>Artist & Creative Portfolio</p>
-            <a href="projects.html">View My Work</a>
-        </section>
-    </main>
-
-    <script src="js/main.js"></script>
+<body class="home">
+  <header class="masthead"></header>
+  <main class="stage">
+    <h1 class="sr-only">Discover Jaimee’s fashion projects</h1>
+    <div class="sculpture">
+      <div class="shadow"></div>
+      <div class="satellites" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i>
+      </div>
+      <button type="button" id="squeeze" aria-label="Squeeze the slime to reveal a project" aria-describedby="progress">
+        <img id="gel-image" src="images/slime.webp" width="1402" height="1122" draggable="false" alt="">
+        <canvas id="gel-surface" aria-hidden="true"></canvas>
+        <i class="glint"></i><i class="glint"></i>
+      </button>
+      <img class="hint" src="images/squeeze.svg" alt="Squeeze me!" draggable="false">
+    </div>
+    <div class="fragments" aria-label="Revealed projects" role="group"></div>
+    <noscript>Please enable JavaScript to explore this interactive portfolio.</noscript>
+  </main>
+  <footer class="tools">
+    <div class="location">
+      <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.45" aria-hidden="true">
+        <g transform="rotate(-26 18 18)">
+          <circle cx="18" cy="18" r="16.5"/>
+          <ellipse cx="18" cy="18" rx="8.6" ry="16.5"/>
+          <path d="M1.5 18H34.5M4.2 9.1Q18 13.3 31.8 9.1M4.2 26.9Q18 22.7 31.8 26.9M18 1.5V34.5"/>
+        </g>
+      </svg>
+      <span>Fashion Design<br>London, UK</span>
+    </div>
+    <div class="tracker">
+      <div class="stars" aria-hidden="true"></div>
+      <span id="progress" role="status" aria-live="polite"></span>
+      <button type="button" id="reset" aria-label="Reset fragments" title="Reset fragments" hidden>
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 5v6h6M4.2 11a8.3 8.3 0 1 1 1 5"/></svg>
+      </button>
+    </div>
+    <button type="button" id="sound" aria-pressed="false">
+      <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      <span>Sound off</span>
+    </button>
+  </footer>
 </body>
 </html>

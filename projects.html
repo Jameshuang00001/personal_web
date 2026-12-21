@@ -1,79 +1,19 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gallery - Jaimee Art Portfolio</title>
-    <link rel="stylesheet" href="css/style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Projects — Jaimee</title>
+  <link rel="icon" href="images/star.svg">
+  <link rel="stylesheet" href="css/style.css">
+  <script defer src="js/portfolio.js"></script>
+  <script defer src="js/main.js"></script>
 </head>
-<div id="lightbox" class="lightbox">
-    <span class="close">&times;</span>
-    <img id="lightbox-img" src="" alt="">
-</div>
-<body>
-    <nav>
-        <div class="logo">
-            <a href="index.html">JAIMEE</a>
-        </div>
-    
-        <div class="nav-links">
-            <a href="index.html">Home</a>
-            <a href="about.html">About</a>
-            <a href="projects.html">Gallery</a>
-            <a href="contact.html">Contact</a>
-        </div>
-    </nav>
-
-    <main class="gallery-page">
-        <h1>Gallery</h1>
-    
-        <div class="gallery-grid">
-            <div class="art-card">
-                <img src="images/artworks/art1.jpg" alt="Artwork 1" class="gallery-image">
-            
-                <div class="art-info">
-                    <h3>Artwork Title</h3>
-                    <p>2026 · Acrylic on Canvas</p>
-                </div>
-            </div>
-            <div class="art-card">
-                <img src="images/artworks/art2.jpg" alt="Artwork 2" class="gallery-image">
-                <div class="art-info">
-                    <h3>Artwork Title</h3>
-                    <p>2026 · Acrylic on Canvas</p>
-                </div>
-            </div>
-            <div class="art-card">
-                <img src="images/artworks/art3.jpg" alt="Artwork 3" class="gallery-image">
-                <div class="art-info">
-                    <h3>Artwork Title</h3>
-                    <p>2026 · Acrylic on Canvas</p>
-                </div>
-            </div>
-            <div class="art-card">
-                <img src="images/artworks/art4.jpg" alt="Artwork 4" class="gallery-image">
-                <div class="art-info">
-                    <h3>Artwork Title</h3>
-                    <p>2026 · Acrylic on Canvas</p>
-                </div>
-            </div>
-            <div class="art-card">
-                <img src="images/artworks/art5.jpg" alt="Artwork 5" class="gallery-image">
-                <div class="art-info">
-                    <h3>Artwork Title</h3>
-                    <p>2026 · Acrylic on Canvas</p>
-                </div>
-            </div>
-            <div class="art-card">
-                <img src="images/artworks/art6.jpg" alt="Artwork 6" class="gallery-image">
-                <div class="art-info">
-                    <h3>Artwork Title</h3>
-                    <p>2026 · Acrylic on Canvas</p>
-                </div>
-            </div>
-        </div>
-    </main>
-
-    <script src="js/main.js"></script>
+<body class="archive">
+  <header class="masthead"></header>
+  <main>
+    <h1 class="sr-only">All projects</h1>
+    <div class="grid"></div>
+  </main>
 </body>
 </html>
