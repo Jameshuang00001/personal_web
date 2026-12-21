@@ -5,6 +5,7 @@
   const stars = document.querySelector('.stars');
   const progress = document.getElementById('progress');
   const pieces = document.querySelector('.fragments');
+  const table = fragmentTable(pieces);
   const reset = document.getElementById('reset');
   const sound = document.getElementById('sound');
   const groupSize = 6;
@@ -69,11 +70,14 @@
     // Only enable its link once it has landed.
     piece.inert = true;
     const flight = piece.animate(frames, timing);
-    flight.onfinish = flight.oncancel = () => { piece.inert = false; };
+    flight.onfinish = flight.oncancel = () => {
+      piece.inert = false;
+      table.add(piece);
+    };
   }
 
   function drop(piece) {
-    if (reduceMotion.matches) return;
+    if (reduceMotion.matches) return table.add(piece);
     const from = button.getBoundingClientRect(), to = piece.getBoundingClientRect();
     const x = (from.left + from.right - to.left - to.right) / 2;
     const y = (from.top + from.bottom - to.top - to.bottom) / 2;
@@ -95,10 +99,11 @@
   }
 
   function shuffle() {
-    if (!pieces.childElementCount || pieces.querySelector('[inert]')) return;
+    if (table.busy || !pieces.childElementCount || pieces.querySelector('[inert]')) return;
     const before = [...pieces.children].map(el => [el, el.getBoundingClientRect()]);
+    table.clear();
     pieces.append(pieces.firstElementChild);
-    if (reduceMotion.matches) return;
+    if (reduceMotion.matches) return [...pieces.children].forEach(table.add);
     for (const [el, prev] of before) {
       const rect = el.getBoundingClientRect();
       const delta = `calc(-50% + ${prev.x - rect.x}px) calc(-50% + ${prev.y - rect.y}px)`;
@@ -112,7 +117,10 @@
       if (projects.length <= groupSize) return shuffle();
       restore(0);
     }
-    if (count % groupSize === 0) pieces.replaceChildren();
+    if (count % groupSize === 0) {
+      table.clear();
+      pieces.replaceChildren();
+    }
     const piece = projectLink(count, 'fragment');
     pieces.append(piece);
     count++;
@@ -122,10 +130,15 @@
   }
 
   function restore(total) {
+    table.clear();
     count = Math.min(total, projects.length);
     pieces.replaceChildren();
     const start = Math.floor(Math.max(0, count - 1) / groupSize) * groupSize;
-    for (let i = start; i < count; i++) pieces.append(projectLink(i, 'fragment'));
+    for (let i = start; i < count; i++) {
+      const piece = projectLink(i, 'fragment');
+      pieces.append(piece);
+      table.add(piece);
+    }
     update();
   }
   reset.addEventListener('click', () => {
@@ -165,6 +178,7 @@
   stage.addEventListener('pointermove', event => {
     const contact = contacts.get(event.pointerId);
     if (!contact) {
+      if (table.busy) return;
       if (live() && !contacts.size && event.pointerType === 'mouse') {
         const [x,y] = position(event);
         if (Math.abs(x) < .53 && Math.abs(y) < .43) gel.hover(x,y);
